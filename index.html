@@ -1573,6 +1573,20 @@ function escapeHTML(str){
   const d = document.createElement('div');
   d.textContent = str;
   return d.innerHTML;
+  const PLACEHOLDER = { lat: 14.2698108, lng: 121.8326282 };
+
+function hasRealCoords(p){
+  return typeof p.lat === 'number' && typeof p.lng === 'number' &&
+    !(Math.abs(p.lat - PLACEHOLDER.lat) < 1e-6 && Math.abs(p.lng - PLACEHOLDER.lng) < 1e-6);
+}
+
+// Use exact coordinates when we have them; otherwise search by name + address
+function mapQuery(p){
+  const raw = hasRealCoords(p)
+    ? `${p.lat},${p.lng}`
+    : `${p.name.trim()}, ${p.addr.trim()}, Mauban, Quezon, Philippines`;
+  return encodeURIComponent(raw);
+}
 }
 
 /* ===================== INITIAL RENDER ===================== */
