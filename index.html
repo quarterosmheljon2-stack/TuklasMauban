@@ -338,6 +338,17 @@
   }
   .directions-btn:active{ transform:translateY(2px); box-shadow:0 2px 0 #c2404c; }
 
+  .island-note{
+    background:#E8F4F8;
+    border:1px solid #B9DDE9;
+    color:var(--ocean-dark);
+    border-radius:12px;
+    padding:10px 14px;
+    font-size:13px;
+    line-height:1.5;
+    margin-bottom:14px;
+  }
+
   .place-detail{
     background:#fff;
     border:1px solid var(--line);
@@ -674,6 +685,7 @@
     <a class="directions-btn" id="directionsLink" href="#" target="_blank" rel="noopener">
       📍 <span id="directionsLabel">I-google Maps ang Direksyon</span>
     </a>
+    <div class="island-note hidden" id="islandNote"></div>
     <div class="place-detail" id="placeDetail"></div>
 
     <!-- Ratings & Reviews -->
@@ -736,14 +748,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* =========================================================
-   1) FIREBASE SETUP — REQUIRED BEFORE THIS WORKS
-   ---------------------------------------------------------
-   Go to https://console.firebase.google.com → Create project
-   (free) → Build > Authentication > Sign-in method > enable
-   "Email/Password" → Build > Firestore Database > Create
-   database (start in test mode is fine to try it out) →
-   Project settings > General > "Your apps" > Web app (</>) →
-   copy the config object it gives you and paste it below.
+   1) FIREBASE SETUP
    ========================================================= */
 const firebaseConfig = {
   apiKey: "AIzaSyDIhYE89-67cpH_SeU9wP_rvbRPH3Ossl8",
@@ -778,7 +783,7 @@ const CATEGORIES = [
 ];
 
 const PLACES = [
-{ id:1, cat:'cafe', name:"Althea's Cafe ", addr:'Rizal st., brgy. daungan Mauban Quezon', tags:['Cafe','Burger','Pasta','Pastries'], lat:14.2698108, lng:121.8326282, desc:'a popular local dining spot in Mauban, Quezon, offering unlimited chicken wings ideal for solo diners and groups.' },
+{ id:1, cat:'cafe', name:"Althea's Cafe ", addr:'Rizal st., brgy. daungan Mauban Quezon', tags:['Cafe','Burger','Pasta','Pastries'], lat:14.2698108, lng:121.8326282, desc:'A local cafe in Mauban, Quezon serving burgers, pasta, and pastries.' },
 { id:2, cat:'cafe', name:'BigBrew', addr:'Horacio Dela Costa St, Mauban, Quezon', tags:['Snacks','Drinks'], lat:14.1904758, lng:121.7331002, desc:'A budget-friendly beverage shop. It serves affordable milk tea, coffee, and fruit teas, along with light snacks like fries and pizza.' },
 { id:3, cat:'cafe', name:'Cafe Puhon', addr:'Mauban Compound, Sampaloc Mauban Rd, Brgy. Polo, Mauban, Quezon', tags:['Coffee','Cafe'], lat:14.1795499, lng:121.7156062, desc:'Serves and highlights great coffee and a selection of teas' },
 { id:4, cat:'cafe', name:'CNJC TEA', addr:'Quezon Ave, Mauban, Quezon', tags:['cafe'], lat:14.188274, lng:121.7299461, desc:'A local beverage and snack stall.' },
@@ -841,12 +846,44 @@ const PLACES = [
 { id:61, cat:'resort', name:'Villa Cleofas Resort ', addr:'Villa Cleofas Resort, Mauban, Quezon', tags:['Resort','Swimming'], lat:14.2609598, lng:121.831996, desc:"A beach resort destination providing swimming areas, cottages, and recreational activities for guests." },
 { id:62, cat:'resort', name:'Villa Noe Beach ', addr:'Villa Noe Beach, Cagsiay I, Mauban, Quezon', tags:['Beach','Resort'], lat:14.2554804, lng:121.827631, desc:"A coastal getaway offering beach views, relaxation, and a peaceful atmosphere for visitors in Mauban, Quezon." }
 ];
+
+/* ===========================================================
+   MAP HELPERS
+   ---------------------------------------------------------
+   - PLACEHOLDER: the dummy coordinates used by many places.
+     Places with these coordinates are searched by name + address.
+   - ISLAND_IDS: Cagbalete Island resorts (no road access).
+     Directions go to Mauban Port, the boat jump-off point.
+   =========================================================== */
+const PLACEHOLDER = { lat: 14.2698108, lng: 121.8326282 };
+const ISLAND_IDS = [48, 52, 57, 58, 61, 62];
+const PORT = { lat: 14.1897706, lng: 121.7364576 };
+
+function hasRealCoords(p){
+  return typeof p.lat === 'number' && typeof p.lng === 'number' &&
+    !(Math.abs(p.lat - PLACEHOLDER.lat) < 1e-6 && Math.abs(p.lng - PLACEHOLDER.lng) < 1e-6);
+}
+
+// Exact coordinates when real; otherwise search by name + address
+function mapQuery(p){
+  const raw = hasRealCoords(p)
+    ? `${p.lat},${p.lng}`
+    : `${p.name.trim()}, ${p.addr.trim()}, Mauban, Quezon, Philippines`;
+  return encodeURIComponent(raw);
+}
+
+function isIslandPlace(p){ return ISLAND_IDS.includes(p.id); }
+
+// Island places: directions go to Mauban Port. Everything else: directions to the place.
+function directionsUrl(p){
+  if(isIslandPlace(p)){
+    return `https://www.google.com/maps/dir/?api=1&destination=${PORT.lat},${PORT.lng}`;
+  }
+  return `https://www.google.com/maps/dir/?api=1&destination=${mapQuery(p)}`;
+}
+
 /* ===========================================================
    2) I18N — TAGALOG / ENGLISH TRANSLATION DICTIONARY
-   ---------------------------------------------------------
-   Idagdag ang bagong key-value pairs dito kung magdadagdag
-   ka ng bagong text sa UI. Tawagin ang t('key') sa JS, o
-   gamitin ang data-i18n="key" attribute sa static HTML text.
    =========================================================== */
 const I18N = {
   tl: {
@@ -886,6 +923,8 @@ const I18N = {
     emptyCategory: 'Wala pang lugar sa kategoryang ito.',
     noRatingYet: 'Wala pang rating',
     directionsLabel: 'I-google Maps ang Direksyon',
+    directionsLabelIsland: 'Direksyon papuntang Mauban Port',
+    islandNote: '🚤 Nasa Cagbalete Island ang lugar na ito. Walang daan papunta rito, kaya sumakay ng bangka mula sa Mauban Port. Doon din magpaparehistro at magbabayad ng bayarin ang mga bisita.',
     rateLabel: 'Paano mo ito i-rarate?',
     ratingMsgDefault: 'I-tap ang bituin para mag-rate.',
     ratingMsgNeedLogin: 'I-tap ang bituin para mag-rate (kailangan mag-sign in).',
@@ -957,6 +996,8 @@ const I18N = {
     emptyCategory: 'No places in this category yet.',
     noRatingYet: 'No ratings yet',
     directionsLabel: 'Get Directions on Google Maps',
+    directionsLabelIsland: 'Get Directions to Mauban Port',
+    islandNote: '🚤 This place is on Cagbalete Island. There is no road access, so take a boat from Mauban Port. Visitors also register and pay fees there.',
     rateLabel: 'How would you rate this?',
     ratingMsgDefault: 'Tap a star to rate.',
     ratingMsgNeedLogin: 'Tap a star to rate (sign in required).',
@@ -1003,6 +1044,12 @@ function localized(field){
   // field is an object like {tl:'...', en:'...'} — falls back to tl then en
   if(field && typeof field === 'object') return field[currentLang] || field.tl || field.en || '';
   return field || '';
+}
+
+function escapeHTML(str){
+  const d = document.createElement('div');
+  d.textContent = str;
+  return d.innerHTML;
 }
 
 /* ===================== AUTH STATE ===================== */
@@ -1160,7 +1207,6 @@ function setupPwToggle(inputId, btnId){
       btn.dataset.shown = 'true';
       btn.setAttribute('aria-label', t('pwHide'));
     }
-    // Keep focus on the field for a smooth typing experience
     input.focus();
     const pos = input.value.length;
     input.setSelectionRange && input.setSelectionRange(pos, pos);
@@ -1230,7 +1276,6 @@ const langBtn = document.getElementById('langBtn');
 const langBtnLabel = document.getElementById('langBtnLabel');
 
 function applyStaticTranslations(){
-  // Header + hero
   document.getElementById('heroTitlePre').innerHTML = `${escapeHTML(t('heroTitle'))}<span>${escapeHTML(t('heroTitleSpan'))}</span>`;
   document.getElementById('heroPara').textContent = t('heroPara');
   document.getElementById('exploreBtnLabel').textContent = t('exploreBtn');
@@ -1239,25 +1284,20 @@ function applyStaticTranslations(){
   document.getElementById('directionsLabel').textContent = t('directionsLabel');
   document.getElementById('rateLabel').textContent = t('rateLabel');
 
-  // Entry screen
   document.getElementById('entryName').placeholder = t('entryNamePh');
   document.getElementById('entryEmail').placeholder = t('entryEmailPh');
   document.getElementById('entryPass').placeholder = t('entryPassPh');
   updateEntryMode();
 
-  // Auth modal
   updateAuthModalMode();
 
-  // Menu + login pill
   refreshAuthUI();
   document.getElementById('menuHome').innerHTML = `🏠 <span>${t('menuHome')}</span>`;
   document.getElementById('menuCategories').innerHTML = `🗂️ <span>${t('menuCategories')}</span>`;
 
-  // Review text placeholder (idle state, before a place is open)
   const reviewTextEl = document.getElementById('reviewText');
   if(reviewTextEl) reviewTextEl.placeholder = t('reviewTextPh');
 
-  // Password toggle aria-labels reflect current shown/hidden state
   ['entryPassToggle','authPassToggle'].forEach(id=>{
     const btn = document.getElementById(id);
     if(!btn) return;
@@ -1265,7 +1305,6 @@ function applyStaticTranslations(){
     btn.setAttribute('aria-label', shown ? t('pwHide') : t('pwShow'));
   });
 
-  // Header sub-title for whichever screen is active
   const active = screens.find(s => !document.getElementById(s).classList.contains('hidden')) || 'screen-hero';
   const subMap = {
     'screen-entry': t('headerSubEntry'),
@@ -1280,7 +1319,6 @@ function applyStaticTranslations(){
 }
 
 function refreshDynamicScreens(){
-  // Re-render whatever dynamic content is currently visible so it picks up the new language
   if(!document.getElementById('screen-categories').classList.contains('hidden')){
     renderCategories();
   }
@@ -1291,6 +1329,7 @@ function refreshDynamicScreens(){
     const place = PLACES.find(p=>p.id===currentPlaceId);
     if(place){
       document.getElementById('placeDetail').textContent = localized(place.desc);
+      updateMapExtras(place);
       renderReviewControls(currentPlaceId);
       loadReviews(currentPlaceId);
     }
@@ -1303,7 +1342,6 @@ langBtn.addEventListener('click', ()=>{
   applyStaticTranslations();
   refreshDynamicScreens();
 });
-// Initialize toggle label to show the language you'd switch TO
 langBtnLabel.textContent = 'EN';
 
 /* ===================== ENTRY (FULL-PAGE SIGN IN) ===================== */
@@ -1431,15 +1469,29 @@ function loadMiniRating(placeId){
 }
 
 /* ===================== PLACE DETAIL / MAP ===================== */
+// Directions label + island note depend on the place and the current language
+function updateMapExtras(place){
+  const island = isIslandPlace(place);
+  document.getElementById('directionsLabel').textContent = island ? t('directionsLabelIsland') : t('directionsLabel');
+  const note = document.getElementById('islandNote');
+  if(island){
+    note.textContent = t('islandNote');
+    note.classList.remove('hidden');
+  }else{
+    note.classList.add('hidden');
+  }
+}
+
 function openPlaceDetail(placeId){
   const place = PLACES.find(p=>p.id===placeId);
   if(!place) return;
   currentPlaceId = placeId;
   document.getElementById('mapTitle').textContent = place.name;
   document.getElementById('mapAddr').textContent = place.addr;
-  document.getElementById('mapIframe').src = `https://www.google.com/maps?q=${place.lat},${place.lng}&z=16&output=embed`;
-  document.getElementById('directionsLink').href = `https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lng}`;
+  document.getElementById('mapIframe').src = `https://www.google.com/maps?q=${mapQuery(place)}&z=16&output=embed`;
+  document.getElementById('directionsLink').href = directionsUrl(place);
   document.getElementById('placeDetail').textContent = localized(place.desc);
+  updateMapExtras(place);
 
   renderReviewControls(placeId);
   loadReviews(placeId);
@@ -1569,28 +1621,8 @@ function loadReviews(placeId){
   });
 }
 
-function escapeHTML(str){
-  const d = document.createElement('div');
-  d.textContent = str;
-  return d.innerHTML;
-  const PLACEHOLDER = { lat: 14.2698108, lng: 121.8326282 };
-
-function hasRealCoords(p){
-  return typeof p.lat === 'number' && typeof p.lng === 'number' &&
-    !(Math.abs(p.lat - PLACEHOLDER.lat) < 1e-6 && Math.abs(p.lng - PLACEHOLDER.lng) < 1e-6);
-}
-
-// Use exact coordinates when we have them; otherwise search by name + address
-function mapQuery(p){
-  const raw = hasRealCoords(p)
-    ? `${p.lat},${p.lng}`
-    : `${p.name.trim()}, ${p.addr.trim()}, Mauban, Quezon, Philippines`;
-  return encodeURIComponent(raw);
-}
-}
-
 /* ===================== INITIAL RENDER ===================== */
 applyStaticTranslations();
-</script> 
+</script>
 </body>
 </html>
