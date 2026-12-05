@@ -3,7 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TuklasMauban</title>
+<title>TuklasMauban - Travel Guide to Mauban, Quezon</title>
+<meta name="description" content="TuklasMauban is a web-based travel guide to Mauban, Quezon. Find resorts, waterfalls, cafes, inns, local attractions and food places on Cagbalete Island and around town.">
+<meta name="keywords" content="TuklasMauban, Mauban Quezon, Cagbalete Island, Mauban resorts, Mauban travel guide">
+<link rel="canonical" href="https://tuklasmauban.github.io/">
+<meta property="og:title" content="TuklasMauban - Travel Guide to Mauban, Quezon">
+<meta property="og:description" content="Discover resorts, waterfalls, cafes, inns and food places in Mauban, Quezon.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tuklasmauban.github.io/">
+<!-- Google Search Console: paste your verification meta tag here -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -588,6 +596,8 @@
   .entryCard .switchRow button{ background:none; border:none; color:var(--coral); font-weight:700; cursor:pointer; font-size:12.5px; }
   .entryErr{ font-size:12.5px; color:var(--coral); margin-bottom:8px; min-height:16px; }
 
+  .seo-list{ padding:24px 20px 10px; font-size:13px; line-height:1.6; color:#5a5347; }
+  .seo-list h2{ font-size:16px; color:var(--ocean-dark); margin:14px 0 4px; }
   footer{ text-align:center; padding:26px 10px 40px; font-size:12px; color:#a89f8f; }
   .hidden{ display:none !important; }
 
@@ -618,7 +628,7 @@
 <main>
  <button class="loginPill" id="loginPill">👤 <span data-i18n="loginPill">Mag-sign in</span></button>
   <!-- SCREEN -1: SIGN IN FIRST -->
-  <section id="screen-entry">
+  <section id="screen-entry" class="hidden">
     <div class="entryWrap">
       <div class="entryCard">
         <div class="entry-emoji">🧭</div>
@@ -641,7 +651,7 @@
   </section>
 
   <!-- SCREEN 0: HERO -->
-  <section id="screen-hero" class="hidden">
+  <section id="screen-hero">
     <div class="hero">
       <div class="hero-content">
         <div class="hero-emoji">🧭</div>
@@ -653,6 +663,7 @@
         <button class="hero-btn" id="exploreBtn">🗺️ <span id="exploreBtnLabel">Explore Destinations</span></button>
       </div>
     </div>
+    <div class="seo-list" id="seoList"></div>
   </section>
 
   <!-- SCREEN 1: CATEGORIES -->
@@ -1085,11 +1096,6 @@ if(firebaseReady){
         navStack = ['screen-hero'];
         showScreen('screen-hero', false);
       }
-    }else{
-      if(navStack[navStack.length-1] !== 'screen-entry'){
-        navStack = ['screen-entry'];
-        showScreen('screen-entry', false);
-      }
     }
   });
 }
@@ -1226,7 +1232,7 @@ setupPwToggle('authPass', 'authPassToggle');
 
 /* ===================== NAV / SCREENS ===================== */
 const screens = ['screen-entry','screen-hero','screen-categories','screen-listings','screen-map'];
-let navStack = ['screen-entry'];
+let navStack = ['screen-hero'];
 let currentPlaceId = null;
 let unsubReviews = null;
 
@@ -1262,12 +1268,10 @@ document.addEventListener('click', (e)=>{
 });
 document.getElementById('menuHome').addEventListener('click', ()=>{
   menuDropdown.classList.add('hidden');
-  if(currentUser){ navStack=['screen-hero']; showScreen('screen-hero', false); }
-  else{ navStack=['screen-entry']; showScreen('screen-entry', false); }
+  navStack=['screen-hero']; showScreen('screen-hero', false);
 });
 document.getElementById('menuCategories').addEventListener('click', ()=>{
   menuDropdown.classList.add('hidden');
-  if(!currentUser){ navStack=['screen-entry']; showScreen('screen-entry', false); return; }
   renderCategories(); navStack=['screen-hero','screen-categories']; showScreen('screen-categories', false);
 });
 
@@ -1621,7 +1625,18 @@ function loadReviews(placeId){
   });
 }
 
+/* ===================== CRAWLABLE PLACE LIST (helps Google read the places) ===================== */
+function renderSeoList(){
+  const box = document.getElementById('seoList');
+  if(!box) return;
+  box.innerHTML = CATEGORIES.map(c=>{
+    const names = PLACES.filter(p=>p.cat===c.id).map(p=>escapeHTML(p.name.trim())).join(', ');
+    return `<h2>${escapeHTML(c.name.en)} in Mauban, Quezon</h2><p>${names}</p>`;
+  }).join('');
+}
+
 /* ===================== INITIAL RENDER ===================== */
+renderSeoList();
 applyStaticTranslations();
 </script>
 </body>
