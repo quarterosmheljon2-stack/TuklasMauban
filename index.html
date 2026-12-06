@@ -3,15 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TuklasMauban - Travel Guide to Mauban, Quezon</title>
-<meta name="description" content="TuklasMauban is a web-based travel guide to Mauban, Quezon. Find resorts, waterfalls, cafes, inns, local attractions and food places on Cagbalete Island and around town.">
-<meta name="keywords" content="TuklasMauban, Mauban Quezon, Cagbalete Island, Mauban resorts, Mauban travel guide">
-<link rel="canonical" href="https://tuklasmauban.github.io/">
-<meta property="og:title" content="TuklasMauban - Travel Guide to Mauban, Quezon">
-<meta property="og:description" content="Discover resorts, waterfalls, cafes, inns and food places in Mauban, Quezon.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://tuklasmauban.github.io/">
-<!-- Google Search Console: paste your verification meta tag here -->
+<title>TuklasMauban</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -346,17 +338,6 @@
   }
   .directions-btn:active{ transform:translateY(2px); box-shadow:0 2px 0 #c2404c; }
 
-  .island-note{
-    background:#E8F4F8;
-    border:1px solid #B9DDE9;
-    color:var(--ocean-dark);
-    border-radius:12px;
-    padding:10px 14px;
-    font-size:13px;
-    line-height:1.5;
-    margin-bottom:14px;
-  }
-
   .place-detail{
     background:#fff;
     border:1px solid var(--line);
@@ -596,8 +577,6 @@
   .entryCard .switchRow button{ background:none; border:none; color:var(--coral); font-weight:700; cursor:pointer; font-size:12.5px; }
   .entryErr{ font-size:12.5px; color:var(--coral); margin-bottom:8px; min-height:16px; }
 
-  .seo-list{ padding:24px 20px 10px; font-size:13px; line-height:1.6; color:#5a5347; }
-  .seo-list h2{ font-size:16px; color:var(--ocean-dark); margin:14px 0 4px; }
   footer{ text-align:center; padding:26px 10px 40px; font-size:12px; color:#a89f8f; }
   .hidden{ display:none !important; }
 
@@ -628,7 +607,7 @@
 <main>
  <button class="loginPill" id="loginPill">👤 <span data-i18n="loginPill">Mag-sign in</span></button>
   <!-- SCREEN -1: SIGN IN FIRST -->
-  <section id="screen-entry" class="hidden">
+  <section id="screen-entry">
     <div class="entryWrap">
       <div class="entryCard">
         <div class="entry-emoji">🧭</div>
@@ -651,7 +630,7 @@
   </section>
 
   <!-- SCREEN 0: HERO -->
-  <section id="screen-hero">
+  <section id="screen-hero" class="hidden">
     <div class="hero">
       <div class="hero-content">
         <div class="hero-emoji">🧭</div>
@@ -663,7 +642,6 @@
         <button class="hero-btn" id="exploreBtn">🗺️ <span id="exploreBtnLabel">Explore Destinations</span></button>
       </div>
     </div>
-    <div class="seo-list" id="seoList"></div>
   </section>
 
   <!-- SCREEN 1: CATEGORIES -->
@@ -696,7 +674,6 @@
     <a class="directions-btn" id="directionsLink" href="#" target="_blank" rel="noopener">
       📍 <span id="directionsLabel">I-google Maps ang Direksyon</span>
     </a>
-    <div class="island-note hidden" id="islandNote"></div>
     <div class="place-detail" id="placeDetail"></div>
 
     <!-- Ratings & Reviews -->
@@ -759,7 +736,14 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* =========================================================
-   1) FIREBASE SETUP
+   1) FIREBASE SETUP — REQUIRED BEFORE THIS WORKS
+   ---------------------------------------------------------
+   Go to https://console.firebase.google.com → Create project
+   (free) → Build > Authentication > Sign-in method > enable
+   "Email/Password" → Build > Firestore Database > Create
+   database (start in test mode is fine to try it out) →
+   Project settings > General > "Your apps" > Web app (</>) →
+   copy the config object it gives you and paste it below.
    ========================================================= */
 const firebaseConfig = {
   apiKey: "AIzaSyDIhYE89-67cpH_SeU9wP_rvbRPH3Ossl8",
@@ -785,16 +769,16 @@ try{
    DATA — replace with your real businesses.
    =========================================================== */
 const CATEGORIES = [
-  { id:'cafe', name:{tl:'Mga Cafe', en:'Cafes'}, emoji:'☕', img:'https://scontent.fmnl12-1.fna.fbcdn.net/v/t39.30808-6/911226435_1696849638670892_406206813941109662_n.jpg?stp=dst-jpg_tt6&cstp=mx1484x1060&ctp=s1484x1060&_nc_cat=111&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=833d8c&_nc_eui2=AeGSXOW4sKTJFJjjnCwmGNvSaRzzLlN63UJpHPMuU3rdQjj5ia9BFDvZOyDoNcxYekZLAWEtP9pBUuqzpIk5wiks&_nc_ohc=ydbWhfZPT2gQ7kNvwG2K6mP&_nc_oc=AdrdvC_TpjdC38MfoSGBUlPcy6E21F6f8QGoK8u2RKG2xaTk9AA3j8V2XsG94yRVheU&_nc_zt=23&_nc_ht=scontent.fmnl12-1.fna&_nc_gid=7rnvx6gSVX6WQHYtq9FYQw&_nc_ss=7b2a8&oh=00_AQQ12fm-zJpWP8UP8bAByOlepZPUOelEgWVxt36wiKMVAg&oe=6AFF82AF' },
-  { id:'care', name:{tl:'Mga Serbisyo sa Buhok at Beauty Care', en:'Haircuts and Beauty Care'}, emoji:'💇‍♀️', img:'https://scontent.fmnl12-1.fna.fbcdn.net/v/t39.30808-6/907711474_1696849868670869_6065682410409733229_n.jpg?stp=dst-jpg_tt6&cstp=mx1484x1060&ctp=s1484x1060&_nc_cat=101&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=833d8c&_nc_eui2=AeE2TZYb3JoiiTaaJv52RGO_lkoLLPMNu8qWSgss8w27yls89qV_20B4735JOiYUDMDjL7qnJEl4_E0Rep0E3XHV&_nc_ohc=JkKxxfCvleMQ7kNvwHyUEyz&_nc_oc=AdpjbJBIOvCRtiMDZ2kkgSPUfhTSOr_HRYFmKqFcAwCnqSpNwvS46ewCpyxS_OfNcUs&_nc_zt=23&_nc_ht=scontent.fmnl12-1.fna&_nc_gid=-UmI5tN2pE3N5ryoRwIz3Q&_nc_ss=7b2a8&oh=00_AQTWTK7g0FJcUwGw9BEVxe53xTV9A3XbwcBbpE6Oxq-tPA&oe=6AFF8933' },
-  { id:'in', name:{tl:'Mga Inn', en:'Inns'}, emoji:'🏨', img:'https://scontent.fmnl12-1.fna.fbcdn.net/v/t39.30808-6/907385359_1696850148670841_8608359844011324028_n.jpg?stp=dst-jpg_tt6&cstp=mx1484x1060&ctp=s1484x1060&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=833d8c&_nc_eui2=AeFaXl0R8ewMKdea7eBy9SHmYu2LLENZvuFi7YssQ1m-4RLr4dDwkA0o5wRL9M3UNZZeS_t3LRqhG2sK74ThO7dI&_nc_ohc=AngFqOocYY8Q7kNvwEnJWDt&_nc_oc=AdpMovuXCVrLw3-Qi8NRLnLnuCCIe8m_fNYRopTW7R-e8ZOdXLRkjAt0_ylbhHZ3DBk&_nc_zt=23&_nc_ht=scontent.fmnl12-1.fna&_nc_gid=DiKpAXypJYyyLu-EJ13BWQ&_nc_ss=7b2a8&oh=00_AQTj1BI6jVNw0w7Ig1WKPVxijsogCN5M_iNjoxPViYzDAA&oe=6AFF9D69' },
-  { id:'local', name:{tl:'Mga Local Attraction', en:'Local Attractions'}, emoji:'🏛️ ', img:'https://scontent.fmnl12-1.fna.fbcdn.net/v/t39.30808-6/906553760_1696850338670822_1959001075941137126_n.jpg?stp=dst-jpg_tt6&cstp=mx1484x1060&ctp=s1484x1060&_nc_cat=104&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=833d8c&_nc_eui2=AeFq0wgUnfjXnleYoEegssdTnNC0NncXb3qc0LQ2dxdvevpXOKel5zvHUOsf1wSyCSa-dgXfgmdDx1VV-SE5PVBJ&_nc_ohc=dO6r8uoTYPYQ7kNvwGsZa_O&_nc_oc=AdqWexhzmXanVl83pj2BC33vhppLawaEtoFQTly35eLEGkwOJce1BTefkKAMRHQEvBo&_nc_zt=23&_nc_ht=scontent.fmnl12-1.fna&_nc_gid=3NaP918Cr7Wp5EKPMA0fCA&_nc_ss=7b2a8&oh=00_AQTh42lwswFykj5IJYiN7R7s9G6agZrGX2BQpnWocmUH-Q&oe=6AFF9D82' },
-  { id:'market', name:{tl:'Mga Food Market', en:'Food Markets'}, emoji:'🥭', img:'https://scontent.fmnl12-1.fna.fbcdn.net/v/t39.30808-6/910274674_1696850518670804_5605269309496074815_n.jpg?stp=dst-jpg_tt6&cstp=mx1484x1060&ctp=s1484x1060&_nc_cat=100&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=833d8c&_nc_eui2=AeHP6pGYOYKT5Kh1MFKKMsxyZDBVv9x8uytkMFW_3Hy7K3q2Qvj2m3tEQBLuKdY4uOSn8qGqeVklJ16CF3sG_aFh&_nc_ohc=fFKz7MPudmIQ7kNvwGxuACa&_nc_oc=Adqat80WhYX7ECkHHI5EmnPEQnJP280YyusgLWy0r1qsrADrH1Nhg-4XWMaBF8mvkQo&_nc_zt=23&_nc_ht=scontent.fmnl12-1.fna&_nc_gid=SnvuZU6uDEzCu0Ag8gZYGg&_nc_ss=7b2a8&oh=00_AQR7R_HRpv1IQLrQxVIU05Kch1nqlxDoa10Nk2wajgYmJw&oe=6AFF9948' },
-  { id:'resort', name:{tl:'Water Attractions', en:'Water Attractions'}, emoji:'🏖️', img:'https://scontent.fmnl12-1.fna.fbcdn.net/v/t39.30808-6/912426369_1696850672004122_1568277461874004848_n.jpg?stp=dst-jpg_tt6&cstp=mx700x500&ctp=s700x500&_nc_cat=102&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=833d8c&_nc_eui2=AeFCk25EoUqN05b3hYJoOuMsYSa1y8XHY4phJrXLxcdjikr8E-pjsNVlyPoreac9SglT0CU0Cj9YGEGvmn5klbtj&_nc_ohc=6Yfs_zWIYR4Q7kNvwHP7zla&_nc_oc=AdpMOmaedypvtNH7YjAyfv7lnXXP3PczK--6V4_Sl0QsnU2sJljR2t6FhOeBdL2tkSA&_nc_zt=23&_nc_ht=scontent.fmnl12-1.fna&_nc_gid=9IyzRyTckrlgFuRk4-DAFQ&_nc_ss=7b2a8&oh=00_AQT6QemuyLcXJ5d7L-6Rb6X2GUdbYliVJiYkXqMmP2Nmdw&oe=6AFF8211' },
+  { id:'cafe', name:{tl:'Mga Cafe', en:'Cafes'}, emoji:'☕', img:'https://scontent.fmnl12-1.fna.fbcdn.net/v/t39.30808-6/935831675_1719787506377105_240986247538272948_n.jpg?stp=dst-jpg_tt6&cstp=mx1484x1060&ctp=s1484x1060&_nc_cat=102&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=833d8c&_nc_eui2=AeHeL6XAyxw0AK0Fy07euMq4SPhV-RswxCdI-FX5GzDEJxmgpPfJ6q8QshNTUpp_UR-EBf7A-ZzRxKuKTgGqTR0A&_nc_ohc=dSpwJrlaJpIQ7kNvwE2Bq_j&_nc_oc=Adp4mggmtCaUJoh79XYCkxff-4ysU0L55mVwMNqnOaQjZ0MBb-edRc6beiAM18pigtU&_nc_zt=23&_nc_ht=scontent.fmnl12-1.fna&_nc_gid=pfSY3fovM11TXAMniASiLQ&_nc_ss=7b3a8&oh=00_AQXOMHDRFEq7qDpu9LCQHyeg1CAaWXiJvIwTQKZAnfRq5A&oe=6B1BB2D2' },
+  { id:'care', name:{tl:'Mga Serbisyo sa Buhok at Beauty Care', en:'Haircuts and Beauty Care'}, emoji:'💇‍♀️', img:'https://scontent.fmnl12-1.fna.fbcdn.net/v/t39.30808-6/935740796_1719788346377021_3139927033719502236_n.jpg?stp=dst-jpg_tt6&cstp=mx1484x1060&ctp=s1484x1060&_nc_cat=111&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=833d8c&_nc_eui2=AeHpckVAGrvVBTvyBiFGUpNwyxOSyYPg_1LLE5LJg-D_UkoZOR_hz-RDXPl1_c5OXf5V6GCm6ximAt-G9tGdDpcQ&_nc_ohc=Zto0L-FSz5UQ7kNvwE7Wfl5&_nc_oc=AdqmwbexF15C433DDIG7k0SY9mnBiuBWeCtqv5gAg7AC23W-IcQyqHnycXkUWkNAnvo&_nc_zt=23&_nc_ht=scontent.fmnl12-1.fna&_nc_gid=T0G3HYnkDKfrz-jSLCn6lw&_nc_ss=7b3a8&oh=00_AQV4CYcmjCR9xv2wb9R8djGSbMwdLzDPR5fL0bCgSH-dwg&oe=6B1BA047' },
+  { id:'in', name:{tl:'Mga Inn', en:'Inns'}, emoji:'🏨', img:'https://scontent.fmnl12-1.fna.fbcdn.net/v/t39.30808-6/935784202_1719786753043847_4012102506623554913_n.jpg?stp=dst-jpg_tt6&cstp=mx1484x1060&ctp=s1484x1060&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=833d8c&_nc_eui2=AeFVyOSmYHwjcMuPWewngqYnEO50cEkL9uMQ7nRwSQv245jdi6dXb9AxfOQZPscG-r4Qezfk1QJ9wpvfcF6ThHzY&_nc_ohc=5rKw2dhJPTMQ7kNvwGMRjHt&_nc_oc=AdobcwEKneODWZWorou2apO0F6nxLx40dAoNbyKU7MAxG0eeXjaQi7l7Q5W0m5Rxukc&_nc_zt=23&_nc_ht=scontent.fmnl12-1.fna&_nc_gid=2SDaRh9VvJghhBjbH9muAw&_nc_ss=7b3a8&oh=00_AQWBXdp16pra7_WAaCfz8Gc74KbsfwwAaE6YMSihX1auCg&oe=6B1BB9C6' },
+  { id:'local', name:{tl:'Mga Local Attraction', en:'Local Attractions'}, emoji:'🏛️ ', img:'https://scontent.fmnl12-1.fna.fbcdn.net/v/t39.30808-6/935782668_1719785033044019_2478537904949054501_n.jpg?stp=dst-jpg_tt6&cstp=mx1484x1060&ctp=s1484x1060&_nc_cat=102&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=833d8c&_nc_eui2=AeHyOMCJ8P4xcrkqUYrH2b9PF-QsSx7RCaIX5CxLHtEJosLQSQ1Q1w88o6-lEf1feyIeoDpUQgy-eRqg7kCAnVTM&_nc_ohc=eZ_kITRywj0Q7kNvwE4ITSH&_nc_oc=AdroVXULVhsvHJSXXXvvSpUA1Id5ZSTH1oww3pDvBLhNuxkn-YcQqVw8aplpOoayWW8&_nc_zt=23&_nc_ht=scontent.fmnl12-1.fna&_nc_gid=yppPCSgf2el_XPlL3-cdug&_nc_ss=7b3a8&oh=00_AQU0jiwDpBZJaqrjHMEkSBX5n6Fkgx5vSPRqbKZ2a_0fSw&oe=6B1BC779' },
+  { id:'market', name:{tl:'Mga Food Market', en:'Food Markets'}, emoji:'🥭', img:'https://scontent.fmnl12-1.fna.fbcdn.net/v/t39.30808-6/932172106_1719783979710791_4611198321992138865_n.jpg?stp=dst-jpg_tt6&cstp=mx1484x1060&ctp=s1484x1060&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=833d8c&_nc_eui2=AeHfaWlPG9A8M4pWuWjfcdhOYEZOQbLlQaBgRk5BsuVBoH2YX6BmdFaaB150yVe63UBohyWIAc9YiIOUchYcuf1q&_nc_ohc=Xc77PrIHh9kQ7kNvwEzzd25&_nc_oc=AdrGSPa80X-csTeQZHfBTPiFt8uMOQuAvlOhLBPwDv_ixboEICGsznwOUZVRGzCsjrY&_nc_zt=23&_nc_ht=scontent.fmnl12-1.fna&_nc_gid=Dk02IJfeMtYgloscz7cJIQ&_nc_ss=7b3a8&oh=00_AQXN6jklRtnJpmDoaJafZBGHS7WWJCC4_fDJzhyo2PB5rA&oe=6B1BB88A' },
+  { id:'resort', name:{tl:'Water Attractions', en:'Water Attractions'}, emoji:'🏖️', img:'https://scontent.fmnl12-1.fna.fbcdn.net/v/t39.30808-6/939770082_1719785999710589_196304625719902806_n.jpg?stp=dst-jpg_tt6&cstp=mx700x500&ctp=s700x500&_nc_cat=108&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=833d8c&_nc_eui2=AeEVMZL8y4sBiGKpxPge4rMv4yFc10tf3m3jIVzXS1_ebaHx0ENbzYafrWhAkOWP3TDNnbwGqHV658b2bZcG1nYS&_nc_ohc=ElBCNbvB7SEQ7kNvwEZnW3M&_nc_oc=AdpE6Xt2VRispHhl4Bs9gzcETCK_IW-sTUzgqJrp5LhSos0QvxciMlue0DUmLyGe-B4&_nc_zt=23&_nc_ht=scontent.fmnl12-1.fna&_nc_gid=ndHMCwfb96TGYdC4ZzgbZQ&_nc_ss=7b3a8&oh=00_AQV-ARwCjIqRtsbrW-krxC1UF4FZEzwWb-IjccRYeUYCjA&oe=6B1BB2FD' },
 ];
 
 const PLACES = [
-{ id:1, cat:'cafe', name:"Althea's Cafe ", addr:'Rizal st., brgy. daungan Mauban Quezon', tags:['Cafe','Burger','Pasta','Pastries'], lat:14.2698108, lng:121.8326282, desc:'A local cafe in Mauban, Quezon serving burgers, pasta, and pastries.' },
+{ id:1, cat:'cafe', name:"Althea's Cafe ", addr:'Rizal st., brgy. daungan Mauban Quezon', tags:['Cafe','Burger','Pasta','Pastries'], lat:14.2698108, lng:121.8326282, desc:'a popular local dining spot in Mauban, Quezon, offering unlimited chicken wings ideal for solo diners and groups.' },
 { id:2, cat:'cafe', name:'BigBrew', addr:'Horacio Dela Costa St, Mauban, Quezon', tags:['Snacks','Drinks'], lat:14.1904758, lng:121.7331002, desc:'A budget-friendly beverage shop. It serves affordable milk tea, coffee, and fruit teas, along with light snacks like fries and pizza.' },
 { id:3, cat:'cafe', name:'Cafe Puhon', addr:'Mauban Compound, Sampaloc Mauban Rd, Brgy. Polo, Mauban, Quezon', tags:['Coffee','Cafe'], lat:14.1795499, lng:121.7156062, desc:'Serves and highlights great coffee and a selection of teas' },
 { id:4, cat:'cafe', name:'CNJC TEA', addr:'Quezon Ave, Mauban, Quezon', tags:['cafe'], lat:14.188274, lng:121.7299461, desc:'A local beverage and snack stall.' },
@@ -857,44 +841,12 @@ const PLACES = [
 { id:61, cat:'resort', name:'Villa Cleofas Resort ', addr:'Villa Cleofas Resort, Mauban, Quezon', tags:['Resort','Swimming'], lat:14.2609598, lng:121.831996, desc:"A beach resort destination providing swimming areas, cottages, and recreational activities for guests." },
 { id:62, cat:'resort', name:'Villa Noe Beach ', addr:'Villa Noe Beach, Cagsiay I, Mauban, Quezon', tags:['Beach','Resort'], lat:14.2554804, lng:121.827631, desc:"A coastal getaway offering beach views, relaxation, and a peaceful atmosphere for visitors in Mauban, Quezon." }
 ];
-
-/* ===========================================================
-   MAP HELPERS
-   ---------------------------------------------------------
-   - PLACEHOLDER: the dummy coordinates used by many places.
-     Places with these coordinates are searched by name + address.
-   - ISLAND_IDS: Cagbalete Island resorts (no road access).
-     Directions go to Mauban Port, the boat jump-off point.
-   =========================================================== */
-const PLACEHOLDER = { lat: 14.2698108, lng: 121.8326282 };
-const ISLAND_IDS = [48, 52, 57, 58, 61, 62];
-const PORT = { lat: 14.1897706, lng: 121.7364576 };
-
-function hasRealCoords(p){
-  return typeof p.lat === 'number' && typeof p.lng === 'number' &&
-    !(Math.abs(p.lat - PLACEHOLDER.lat) < 1e-6 && Math.abs(p.lng - PLACEHOLDER.lng) < 1e-6);
-}
-
-// Exact coordinates when real; otherwise search by name + address
-function mapQuery(p){
-  const raw = hasRealCoords(p)
-    ? `${p.lat},${p.lng}`
-    : `${p.name.trim()}, ${p.addr.trim()}, Mauban, Quezon, Philippines`;
-  return encodeURIComponent(raw);
-}
-
-function isIslandPlace(p){ return ISLAND_IDS.includes(p.id); }
-
-// Island places: directions go to Mauban Port. Everything else: directions to the place.
-function directionsUrl(p){
-  if(isIslandPlace(p)){
-    return `https://www.google.com/maps/dir/?api=1&destination=${PORT.lat},${PORT.lng}`;
-  }
-  return `https://www.google.com/maps/dir/?api=1&destination=${mapQuery(p)}`;
-}
-
 /* ===========================================================
    2) I18N — TAGALOG / ENGLISH TRANSLATION DICTIONARY
+   ---------------------------------------------------------
+   Idagdag ang bagong key-value pairs dito kung magdadagdag
+   ka ng bagong text sa UI. Tawagin ang t('key') sa JS, o
+   gamitin ang data-i18n="key" attribute sa static HTML text.
    =========================================================== */
 const I18N = {
   tl: {
@@ -934,8 +886,6 @@ const I18N = {
     emptyCategory: 'Wala pang lugar sa kategoryang ito.',
     noRatingYet: 'Wala pang rating',
     directionsLabel: 'I-google Maps ang Direksyon',
-    directionsLabelIsland: 'Direksyon papuntang Mauban Port',
-    islandNote: '🚤 Nasa Cagbalete Island ang lugar na ito. Walang daan papunta rito, kaya sumakay ng bangka mula sa Mauban Port. Doon din magpaparehistro at magbabayad ng bayarin ang mga bisita.',
     rateLabel: 'Paano mo ito i-rarate?',
     ratingMsgDefault: 'I-tap ang bituin para mag-rate.',
     ratingMsgNeedLogin: 'I-tap ang bituin para mag-rate (kailangan mag-sign in).',
@@ -1007,8 +957,6 @@ const I18N = {
     emptyCategory: 'No places in this category yet.',
     noRatingYet: 'No ratings yet',
     directionsLabel: 'Get Directions on Google Maps',
-    directionsLabelIsland: 'Get Directions to Mauban Port',
-    islandNote: '🚤 This place is on Cagbalete Island. There is no road access, so take a boat from Mauban Port. Visitors also register and pay fees there.',
     rateLabel: 'How would you rate this?',
     ratingMsgDefault: 'Tap a star to rate.',
     ratingMsgNeedLogin: 'Tap a star to rate (sign in required).',
@@ -1057,12 +1005,6 @@ function localized(field){
   return field || '';
 }
 
-function escapeHTML(str){
-  const d = document.createElement('div');
-  d.textContent = str;
-  return d.innerHTML;
-}
-
 /* ===================== AUTH STATE ===================== */
 let currentUser = null; // {uid, name, email}
 let authMode = 'signin'; // 'signin' | 'signup'
@@ -1095,6 +1037,11 @@ if(firebaseReady){
       if(entryScreen && !entryScreen.classList.contains('hidden')){
         navStack = ['screen-hero'];
         showScreen('screen-hero', false);
+      }
+    }else{
+      if(navStack[navStack.length-1] !== 'screen-entry'){
+        navStack = ['screen-entry'];
+        showScreen('screen-entry', false);
       }
     }
   });
@@ -1213,6 +1160,7 @@ function setupPwToggle(inputId, btnId){
       btn.dataset.shown = 'true';
       btn.setAttribute('aria-label', t('pwHide'));
     }
+    // Keep focus on the field for a smooth typing experience
     input.focus();
     const pos = input.value.length;
     input.setSelectionRange && input.setSelectionRange(pos, pos);
@@ -1232,7 +1180,7 @@ setupPwToggle('authPass', 'authPassToggle');
 
 /* ===================== NAV / SCREENS ===================== */
 const screens = ['screen-entry','screen-hero','screen-categories','screen-listings','screen-map'];
-let navStack = ['screen-hero'];
+let navStack = ['screen-entry'];
 let currentPlaceId = null;
 let unsubReviews = null;
 
@@ -1268,10 +1216,12 @@ document.addEventListener('click', (e)=>{
 });
 document.getElementById('menuHome').addEventListener('click', ()=>{
   menuDropdown.classList.add('hidden');
-  navStack=['screen-hero']; showScreen('screen-hero', false);
+  if(currentUser){ navStack=['screen-hero']; showScreen('screen-hero', false); }
+  else{ navStack=['screen-entry']; showScreen('screen-entry', false); }
 });
 document.getElementById('menuCategories').addEventListener('click', ()=>{
   menuDropdown.classList.add('hidden');
+  if(!currentUser){ navStack=['screen-entry']; showScreen('screen-entry', false); return; }
   renderCategories(); navStack=['screen-hero','screen-categories']; showScreen('screen-categories', false);
 });
 
@@ -1280,6 +1230,7 @@ const langBtn = document.getElementById('langBtn');
 const langBtnLabel = document.getElementById('langBtnLabel');
 
 function applyStaticTranslations(){
+  // Header + hero
   document.getElementById('heroTitlePre').innerHTML = `${escapeHTML(t('heroTitle'))}<span>${escapeHTML(t('heroTitleSpan'))}</span>`;
   document.getElementById('heroPara').textContent = t('heroPara');
   document.getElementById('exploreBtnLabel').textContent = t('exploreBtn');
@@ -1288,20 +1239,25 @@ function applyStaticTranslations(){
   document.getElementById('directionsLabel').textContent = t('directionsLabel');
   document.getElementById('rateLabel').textContent = t('rateLabel');
 
+  // Entry screen
   document.getElementById('entryName').placeholder = t('entryNamePh');
   document.getElementById('entryEmail').placeholder = t('entryEmailPh');
   document.getElementById('entryPass').placeholder = t('entryPassPh');
   updateEntryMode();
 
+  // Auth modal
   updateAuthModalMode();
 
+  // Menu + login pill
   refreshAuthUI();
   document.getElementById('menuHome').innerHTML = `🏠 <span>${t('menuHome')}</span>`;
   document.getElementById('menuCategories').innerHTML = `🗂️ <span>${t('menuCategories')}</span>`;
 
+  // Review text placeholder (idle state, before a place is open)
   const reviewTextEl = document.getElementById('reviewText');
   if(reviewTextEl) reviewTextEl.placeholder = t('reviewTextPh');
 
+  // Password toggle aria-labels reflect current shown/hidden state
   ['entryPassToggle','authPassToggle'].forEach(id=>{
     const btn = document.getElementById(id);
     if(!btn) return;
@@ -1309,6 +1265,7 @@ function applyStaticTranslations(){
     btn.setAttribute('aria-label', shown ? t('pwHide') : t('pwShow'));
   });
 
+  // Header sub-title for whichever screen is active
   const active = screens.find(s => !document.getElementById(s).classList.contains('hidden')) || 'screen-hero';
   const subMap = {
     'screen-entry': t('headerSubEntry'),
@@ -1323,6 +1280,7 @@ function applyStaticTranslations(){
 }
 
 function refreshDynamicScreens(){
+  // Re-render whatever dynamic content is currently visible so it picks up the new language
   if(!document.getElementById('screen-categories').classList.contains('hidden')){
     renderCategories();
   }
@@ -1333,7 +1291,6 @@ function refreshDynamicScreens(){
     const place = PLACES.find(p=>p.id===currentPlaceId);
     if(place){
       document.getElementById('placeDetail').textContent = localized(place.desc);
-      updateMapExtras(place);
       renderReviewControls(currentPlaceId);
       loadReviews(currentPlaceId);
     }
@@ -1346,6 +1303,7 @@ langBtn.addEventListener('click', ()=>{
   applyStaticTranslations();
   refreshDynamicScreens();
 });
+// Initialize toggle label to show the language you'd switch TO
 langBtnLabel.textContent = 'EN';
 
 /* ===================== ENTRY (FULL-PAGE SIGN IN) ===================== */
@@ -1473,29 +1431,15 @@ function loadMiniRating(placeId){
 }
 
 /* ===================== PLACE DETAIL / MAP ===================== */
-// Directions label + island note depend on the place and the current language
-function updateMapExtras(place){
-  const island = isIslandPlace(place);
-  document.getElementById('directionsLabel').textContent = island ? t('directionsLabelIsland') : t('directionsLabel');
-  const note = document.getElementById('islandNote');
-  if(island){
-    note.textContent = t('islandNote');
-    note.classList.remove('hidden');
-  }else{
-    note.classList.add('hidden');
-  }
-}
-
 function openPlaceDetail(placeId){
   const place = PLACES.find(p=>p.id===placeId);
   if(!place) return;
   currentPlaceId = placeId;
   document.getElementById('mapTitle').textContent = place.name;
   document.getElementById('mapAddr').textContent = place.addr;
-  document.getElementById('mapIframe').src = `https://www.google.com/maps?q=${mapQuery(place)}&z=16&output=embed`;
-  document.getElementById('directionsLink').href = directionsUrl(place);
+  document.getElementById('mapIframe').src = `https://www.google.com/maps?q=${place.lat},${place.lng}&z=16&output=embed`;
+  document.getElementById('directionsLink').href = `https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lng}`;
   document.getElementById('placeDetail').textContent = localized(place.desc);
-  updateMapExtras(place);
 
   renderReviewControls(placeId);
   loadReviews(placeId);
@@ -1625,19 +1569,14 @@ function loadReviews(placeId){
   });
 }
 
-/* ===================== CRAWLABLE PLACE LIST (helps Google read the places) ===================== */
-function renderSeoList(){
-  const box = document.getElementById('seoList');
-  if(!box) return;
-  box.innerHTML = CATEGORIES.map(c=>{
-    const names = PLACES.filter(p=>p.cat===c.id).map(p=>escapeHTML(p.name.trim())).join(', ');
-    return `<h2>${escapeHTML(c.name.en)} in Mauban, Quezon</h2><p>${names}</p>`;
-  }).join('');
+function escapeHTML(str){
+  const d = document.createElement('div');
+  d.textContent = str;
+  return d.innerHTML;
 }
 
 /* ===================== INITIAL RENDER ===================== */
-renderSeoList();
 applyStaticTranslations();
-</script>
+</script> 
 </body>
 </html>
